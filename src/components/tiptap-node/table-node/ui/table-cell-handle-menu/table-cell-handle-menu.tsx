@@ -30,8 +30,6 @@ import { Separator } from "@/components/tiptap-ui-primitive/separator"
 // --- Icons ---
 import { Grip4Icon } from "@/components/tiptap-icons/grip-4-icon"
 
-import "./table-cell-handle-menu.scss"
-
 interface TableAction {
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   label: string
@@ -117,14 +115,14 @@ const TableActionItem = ({ action }: { action: TableAction }) => {
     <MenuItem
       render={
         <Button
-          data-style="ghost"
+          variant="ghost"
           data-active-state={isActive ? "on" : "off"}
         />
       }
       onClick={onClick}
     >
-      <Icon className="tiptap-button-icon" />
-      <span className="tiptap-button-text">{label}</span>
+      <Icon className="h-4 w-4 shrink-0" />
+      <span className="truncate">{label}</span>
       {shortcutBadge}
     </MenuItem>
   )
@@ -138,7 +136,7 @@ const TableActionMenu = ({ onClose }: { onClose: () => void }) => {
   return (
     <MenuContent autoFocusOnShow modal onClose={onClose}>
       <Combobox style={SR_ONLY} />
-      <ComboboxList style={{ minWidth: "15rem" }}>
+      <ComboboxList className="min-w-[15rem]">
         {hasMergeOrSplit && (
           <MenuGroup>
             {mergeAction.isAvailable && (
@@ -189,8 +187,8 @@ export const TableCellHandleMenu = forwardRef<
         <MenuButton
           ref={ref}
           className={cn(
-            "expandable-menu-button",
-            isMenuOpen && "menu-opened",
+            "group relative flex items-center justify-center top-1/2 -right-2 -translate-y-1/2 w-4 h-4 bg-transparent rounded-full cursor-pointer pointer-events-auto transition-[outline-offset] duration-75 ease-in outline-2 outline-transparent focus-visible:outline-blue-500 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+            isMenuOpen && "outline-blue-500 outline-offset-2",
             className
           )}
           aria-label="Table cells option"
@@ -198,7 +196,34 @@ export const TableCellHandleMenu = forwardRef<
           aria-expanded={isMenuOpen}
           {...props}
         >
-          <Grip4Icon className="tiptap-button-icon" />
+          {/* Animating Dot */}
+          <span
+            className={cn(
+              "absolute top-1/2 -translate-y-1/2 bg-blue-600 rounded-full transition-all duration-75 ease-in",
+              // Default state: Small dot offset to the right
+              "w-2 h-2 right-[3px]",
+              // Hover/Open state: Expands to fill button, effectively becoming the background? No, wait, SCSS says:
+              // width/height becomes 16px (button size), right becomes 0.
+              // So it effectively becomes the background for the Icon.
+              "group-hover:w-4 group-hover:h-4 group-hover:right-0 group-hover:rounded-full",
+              // Also applies when focused or opened
+              "group-focus-visible:w-4 group-focus-visible:h-4 group-focus-visible:right-0 group-focus-visible:rounded-full",
+              isMenuOpen && "w-4 h-4 right-0 rounded-full"
+            )}
+          />
+
+          {/* Icon */}
+          <Grip4Icon
+            className={cn(
+              "relative z-10 w-4 h-4 text-white shrink-0 transition-all duration-75 ease-in",
+              // Default: Opacity 0, scaled down
+              "opacity-0 scale-90",
+              // Hover/Open: Opacity 1, scaled up
+              "group-hover:opacity-100 group-hover:scale-100",
+              "group-focus-visible:opacity-100 group-focus-visible:scale-100",
+              isMenuOpen && "opacity-100 scale-100"
+            )}
+          />
         </MenuButton>
       }
     >
@@ -210,3 +235,4 @@ export const TableCellHandleMenu = forwardRef<
 TableCellHandleMenu.displayName = "TableCellHandleMenu"
 
 export { TableActionMenu }
+

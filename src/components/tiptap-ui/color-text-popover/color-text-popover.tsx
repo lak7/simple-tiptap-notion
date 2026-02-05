@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useMemo, useRef, useState } from "react"
+import { cn } from "@/lib/tiptap-utils"
 
 // --- Hooks ---
 import { useMenuNavigation } from "@/hooks/use-menu-navigation"
@@ -46,8 +47,6 @@ import {
 // --- Utils ---
 import { chunkArray } from "@/lib/tiptap-advanced-utils"
 
-// --- Styles ---
-import "@/components/tiptap-ui/color-text-popover/color-text-popover.scss"
 
 export interface RenderColorButtonProps extends ButtonProps {
   colorObj: RecentColor
@@ -362,7 +361,7 @@ export const TextStyleColorPanel: React.FC<TextStyleColorPanelProps> = ({
 
 export interface ColorTextPopoverProps
   extends Omit<ButtonProps, "type">,
-    UseColorTextPopoverConfig {}
+  UseColorTextPopoverConfig { }
 
 /**
  * Color text popover component for Tiptap editors.
@@ -418,7 +417,7 @@ export const ColorTextPopover = forwardRef<
         <PopoverTrigger asChild>
           <Button
             type="button"
-            data-style="ghost"
+            variant="ghost"
             data-appearance="default"
             role="button"
             aria-label={label}
@@ -432,23 +431,27 @@ export const ColorTextPopover = forwardRef<
             {children ?? (
               <>
                 <span
-                  className="tiptap-button-color-text-popover"
+                  className={cn(
+                    "relative flex items-center justify-center w-5 h-5 -mx-0.5 rounded-xl transition-transform ease-out duration-200",
+                    "after:content-[''] after:absolute after:w-full after:h-full after:left-0 after:top-0 after:rounded-[inherit] after:box-border after:border after:border-[var(--active-highlight-color,theme(colors.gray.200))] dark:after:border-[var(--active-highlight-color,theme(colors.gray.700))] after:brightness-95 after:mix-blend-multiply dark:after:brightness-140 dark:after:mix-blend-lighten"
+                  )}
                   style={
                     activeHighlight.color
                       ? ({
-                          "--active-highlight-color": activeHighlight.color,
-                        } as React.CSSProperties)
+                        "--active-highlight-color": activeHighlight.color,
+                        backgroundColor: activeHighlight.color,
+                      } as React.CSSProperties)
                       : ({} as React.CSSProperties)
                   }
                 >
                   <Icon
-                    className="tiptap-button-icon"
+                    className="tile-icon"
                     style={{
                       color: activeTextStyle.color || undefined,
                     }}
                   />
                 </span>
-                <ChevronDownIcon className="tiptap-button-dropdown-small" />
+                <ChevronDownIcon className="w-3 h-3 ml-1 text-gray-400" />
               </>
             )}
           </Button>

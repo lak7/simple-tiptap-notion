@@ -43,7 +43,6 @@ import { TableAlignMenu } from "@/components/tiptap-node/table-node/ui/table-ali
 
 import { dragEnd } from "@/components/tiptap-node/table-node/extensions/table-handle"
 
-import "./table-handle-menu.scss"
 
 /* -------------------------------------------------------------------------------------------------
  * Types & Interfaces
@@ -480,13 +479,13 @@ const TableActionItem = ({
 }: TableActionItemProps) => (
   <MenuItem
     render={
-      <Button data-style="ghost" data-active-state={isActive ? "on" : "off"} />
+      <Button variant="ghost" data-active-state={isActive ? "on" : "off"} />
     }
     onClick={onClick}
     disabled={disabled}
   >
-    <Icon className="tiptap-button-icon" />
-    <span className="tiptap-button-text">{label}</span>
+    <Icon className="w-4 h-4 shrink-0" />
+    <span className="truncate">{label}</span>
     {shortcutBadge}
   </MenuItem>
 )
@@ -635,7 +634,7 @@ const TableActionMenu = () => {
       onClose={resetMenu}
     >
       <Combobox style={SR_ONLY} />
-      <ComboboxList style={{ minWidth: "15rem" }}>
+      <ComboboxList className="min-w-[15rem]">
         <TableActionGroup />
       </ComboboxList>
     </MenuContent>
@@ -722,10 +721,13 @@ const TableHandleMenuContent = ({
       trigger={
         <MenuButton
           className={cn(
-            "tiptap-table-handle-menu",
-            isMenuOpen && "menu-opened",
-            isDragging && "is-dragging",
-            orientation
+            "flex items-center justify-center border-none bg-gray-100 dark:bg-gray-800 rounded-lg cursor-grab transition-all duration-100",
+            // Row vs Column dimensions
+            orientation === "row" && "w-3 h-full",
+            orientation === "column" && "h-3 w-full",
+            // Active/Dragging states
+            (isMenuOpen || isDragging) && "bg-blue-500 text-white",
+            isDragging && "cursor-grabbing"
           )}
           draggable={true}
           aria-label={ariaLabel}
@@ -734,7 +736,13 @@ const TableHandleMenuContent = ({
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <MoreVerticalIcon className="tiptap-button-icon" />
+          <MoreVerticalIcon
+            className={cn(
+              "w-4 h-4 shrink-0 transition-transform duration-100",
+              orientation === "column" && "rotate-90",
+              (isMenuOpen || isDragging) ? "text-white" : "text-gray-400 dark:text-gray-500"
+            )}
+          />
         </MenuButton>
       }
     >

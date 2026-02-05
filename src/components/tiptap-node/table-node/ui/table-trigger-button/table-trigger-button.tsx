@@ -24,7 +24,7 @@ import { Card, CardBody } from "@/components/tiptap-ui-primitive/card"
 
 export interface TableTriggerButtonProps
   extends Omit<ButtonProps, "type">,
-    UseTableTriggerButtonConfig {
+  UseTableTriggerButtonConfig {
   /**
    * Optional text to display alongside the icon.
    */
@@ -92,7 +92,7 @@ export const TableTriggerButton = forwardRef<
           <Button
             ref={ref}
             type="button"
-            data-style="ghost"
+            variant="ghost"
             disabled={!canInsert}
             data-disabled={!canInsert}
             aria-label={label}
@@ -101,8 +101,8 @@ export const TableTriggerButton = forwardRef<
           >
             {children ?? (
               <>
-                <Icon className="tiptap-button-icon" />
-                {text && <span className="tiptap-button-text">{text}</span>}
+                <Icon className="w-4 h-4 shrink-0" />
+                {text && <span className="truncate">{text}</span>}
               </>
             )}
           </Button>

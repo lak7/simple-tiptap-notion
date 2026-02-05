@@ -1,7 +1,6 @@
-"use client"
-
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { EmojiItem } from "@tiptap/extension-emoji"
+import { cn } from "@/lib/tiptap-utils"
 
 // --- Hooks ---
 import { useMenuNavigation } from "@/hooks/use-menu-navigation"
@@ -16,8 +15,6 @@ import { Card, CardBody, CardHeader } from "@/components/tiptap-ui-primitive/car
 
 import { getFilteredEmojis } from "@/components/tiptap-ui/emoji-menu/emoji-menu-utils"
 
-// --- Styles ---
-import "@/components/tiptap-ui/emoji-menu/emoji-menu.scss"
 
 export interface EmojiMenuItemProps<T extends EmojiItem> {
   emoji: T
@@ -50,20 +47,23 @@ export const EmojiMenuItem = <T extends EmojiItem>(
   return (
     <Button
       ref={itemRef}
-      data-style="ghost"
-      data-active-state={isSelected ? "on" : "off"}
+      variant="ghost"
+      className={cn(
+        "w-full justify-start text-left",
+        isSelected && "bg-gray-100 dark:bg-gray-800"
+      )}
       onClick={() => onSelect(emoji)}
     >
       {emoji.fallbackImage ? (
         <img
-          className="tiptap-button-emoji"
+          className="h-4 w-4 mr-2"
           src={emoji.fallbackImage}
           alt={emoji.name}
         />
       ) : (
-        <span className="tiptap-button-emoji">{emoji.emoji}</span>
+        <span className="h-4 w-4 mr-2 flex items-center justify-center text-sm">{emoji.emoji}</span>
       )}
-      <span className="tiptap-button-text">:{emoji.name}:</span>
+      <span className="flex-1 truncate text-sm">:{emoji.name}:</span>
     </Button>
   )
 }
@@ -117,9 +117,9 @@ export const EmojiMenu = <T extends EmojiItem>(props: EmojiMenuProps<T>) => {
   }, [filteredEmojis, selectedIndex, onSelect, selector])
 
   return (
-    <Card ref={containerRef}>
+    <Card ref={containerRef} className="overflow-hidden">
       {showSearch && (
-        <CardHeader>
+        <CardHeader className="p-2 pb-0">
           <Input
             ref={searchRef}
             type="text"
@@ -127,16 +127,16 @@ export const EmojiMenu = <T extends EmojiItem>(props: EmojiMenuProps<T>) => {
             value={searchQuery}
             autoFocus
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="emoji-menu-search-input"
+            className="w-full"
           />
         </CardHeader>
       )}
 
-      {renderedItems.length && (
-        <CardBody className="emoji-menu-list">
-          <ButtonGroup>{renderedItems}</ButtonGroup>
+      {renderedItems.length ? (
+        <CardBody className="emoji-menu-list max-h-[14rem] overflow-y-auto overscroll-contain w-full p-1">
+          <ButtonGroup className="flex flex-col gap-0.5">{renderedItems}</ButtonGroup>
         </CardBody>
-      )}
+      ) : null}
     </Card>
   )
 }

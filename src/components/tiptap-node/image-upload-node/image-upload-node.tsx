@@ -5,83 +5,30 @@ import type { NodeViewProps } from "@tiptap/react"
 import { NodeViewWrapper } from "@tiptap/react"
 import { Button } from "@/components/tiptap-ui-primitive/button"
 import { CloseIcon } from "@/components/tiptap-icons/close-icon"
-import "@/components/tiptap-node/image-upload-node/image-upload-node.scss"
-import { focusNextNode, isValidPosition } from "@/lib/tiptap-utils"
+import { focusNextNode, isValidPosition, cn } from "@/lib/tiptap-utils"
 
 export interface FileItem {
-  /**
-   * Unique identifier for the file item
-   */
   id: string
-  /**
-   * The actual File object being uploaded
-   */
   file: File
-  /**
-   * Current upload progress as a percentage (0-100)
-   */
   progress: number
-  /**
-   * Current status of the file upload process
-   * @default "uploading"
-   */
   status: "uploading" | "success" | "error"
-
-  /**
-   * URL to the uploaded file, available after successful upload
-   * @optional
-   */
   url?: string
-  /**
-   * Controller that can be used to abort the upload process
-   * @optional
-   */
   abortController?: AbortController
 }
 
 export interface UploadOptions {
-  /**
-   * Maximum allowed file size in bytes
-   */
   maxSize: number
-  /**
-   * Maximum number of files that can be uploaded
-   */
   limit: number
-  /**
-   * String specifying acceptable file types (MIME types or extensions)
-   * @example ".jpg,.png,image/jpeg" or "image/*"
-   */
   accept: string
-  /**
-   * Function that handles the actual file upload process
-   * @param {File} file - The file to be uploaded
-   * @param {Function} onProgress - Callback function to report upload progress
-   * @param {AbortSignal} signal - Signal that can be used to abort the upload
-   * @returns {Promise<string>} Promise resolving to the URL of the uploaded file
-   */
   upload: (
     file: File,
     onProgress: (event: { progress: number }) => void,
     signal: AbortSignal
   ) => Promise<string>
-  /**
-   * Callback triggered when a file is uploaded successfully
-   * @param {string} url - URL of the successfully uploaded file
-   * @optional
-   */
   onSuccess?: (url: string) => void
-  /**
-   * Callback triggered when an error occurs during upload
-   * @param {Error} error - The error that occurred
-   * @optional
-   */
   onError?: (error: Error) => void
 }
 
-/**
- * Custom hook for managing multiple file uploads with progress tracking and cancellation
- */
 function useFileUpload(options: UploadOptions) {
   const [fileItems, setFileItems] = useState<FileItem[]>([])
 
@@ -171,11 +118,9 @@ function useFileUpload(options: UploadOptions) {
       return []
     }
 
-    // Upload all files concurrently
     const uploadPromises = files.map((file) => uploadFile(file))
     const results = await Promise.all(uploadPromises)
 
-    // Filter out null results (failed uploads)
     return results.filter((url): url is string => url !== null)
   }
 
@@ -217,7 +162,7 @@ const CloudUploadIcon: React.FC = () => (
     width="24"
     height="24"
     viewBox="0 0 24 24"
-    className="tiptap-image-upload-icon"
+    className="w-3.5 h-3.5 text-white dark:text-black"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
   >
@@ -238,7 +183,7 @@ const FileIcon: React.FC = () => (
     height="57"
     viewBox="0 0 43 57"
     fill="currentColor"
-    className="tiptap-image-upload-dropzone-rect-primary"
+    className="text-gray-200 dark:text-gray-700 absolute"
     xmlns="http://www.w3.org/2000/svg"
   >
     <path
@@ -255,7 +200,7 @@ const FileCornerIcon: React.FC = () => (
   <svg
     width="10"
     height="10"
-    className="tiptap-image-upload-dropzone-rect-secondary"
+    className="text-gray-300 dark:text-gray-600 absolute top-0 right-1 bottom-0"
     viewBox="0 0 10 10"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
@@ -268,22 +213,10 @@ const FileCornerIcon: React.FC = () => (
 )
 
 interface ImageUploadDragAreaProps {
-  /**
-   * Callback function triggered when files are dropped or selected
-   * @param {File[]} files - Array of File objects that were dropped or selected
-   */
   onFile: (files: File[]) => void
-  /**
-   * Optional child elements to render inside the drag area
-   * @optional
-   * @default undefined
-   */
   children?: React.ReactNode
 }
 
-/**
- * A component that creates a drag-and-drop area for image uploads
- */
 const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({
   onFile,
   children,
@@ -326,7 +259,10 @@ const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({
 
   return (
     <div
-      className={`tiptap-image-upload-drag-area ${isDragActive ? "drag-active" : ""} ${isDragOver ? "drag-over" : ""}`}
+      className={cn(
+        "py-8 px-6 border-[1.5px] border-dashed border-gray-300 dark:border-gray-700 rounded-md text-center cursor-pointer relative overflow-hidden transition-all duration-200 ease-in-out hover:border-gray-400 dark:hover:border-gray-600",
+        (isDragActive || isDragOver) && "border-blue-500 bg-blue-50/5 dark:bg-blue-900/10"
+      )}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -338,19 +274,10 @@ const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({
 }
 
 interface ImageUploadPreviewProps {
-  /**
-   * The file item to preview
-   */
   fileItem: FileItem
-  /**
-   * Callback to remove this file from upload queue
-   */
   onRemove: () => void
 }
 
-/**
- * Component that displays a preview of an uploading file with progress
- */
 const ImageUploadPreview: React.FC<ImageUploadPreviewProps> = ({
   fileItem,
   onRemove,
@@ -364,43 +291,43 @@ const ImageUploadPreview: React.FC<ImageUploadPreviewProps> = ({
   }
 
   return (
-    <div className="tiptap-image-upload-preview">
+    <div className="relative rounded-md overflow-hidden">
       {fileItem.status === "uploading" && (
         <div
-          className="tiptap-image-upload-progress"
+          className="absolute inset-0 bg-blue-50 dark:bg-blue-900 transition-all duration-300 ease-out"
           style={{ width: `${fileItem.progress}%` }}
         />
       )}
 
-      <div className="tiptap-image-upload-preview-content">
-        <div className="tiptap-image-upload-file-info">
-          <div className="tiptap-image-upload-file-icon">
+      <div className="relative border border-gray-300 dark:border-gray-700 rounded-md p-4 flex items-center justify-between">
+        <div className="flex items-center gap-3 h-8">
+          <div className="p-2 bg-gray-200 dark:bg-gray-800 rounded-xl">
             <CloudUploadIcon />
           </div>
-          <div className="tiptap-image-upload-details">
-            <span className="tiptap-image-upload-text">
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
               {fileItem.file.name}
             </span>
-            <span className="tiptap-image-upload-subtext">
+            <span className="font-semibold leading-normal text-xs text-gray-400 dark:text-gray-500">
               {formatFileSize(fileItem.file.size)}
             </span>
           </div>
         </div>
-        <div className="tiptap-image-upload-actions">
+        <div className="flex items-center gap-2">
           {fileItem.status === "uploading" && (
-            <span className="tiptap-image-upload-progress-text">
+            <span className="text-xs text-blue-500 font-semibold">
               {fileItem.progress}%
             </span>
           )}
           <Button
             type="button"
-            data-style="ghost"
+            variant="ghost"
             onClick={(e) => {
               e.stopPropagation()
               onRemove()
             }}
           >
-            <CloseIcon className="tiptap-button-icon" />
+            <CloseIcon className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -413,19 +340,19 @@ const DropZoneContent: React.FC<{ maxSize: number; limit: number }> = ({
   limit,
 }) => (
   <>
-    <div className="tiptap-image-upload-dropzone">
+    <div className="relative w-12 h-14 inline-flex items-start justify-center select-none">
       <FileIcon />
       <FileCornerIcon />
-      <div className="tiptap-image-upload-icon-container">
+      <div className="absolute w-7 h-7 bottom-0 right-0 bg-blue-500 dark:bg-blue-400 rounded-xl flex items-center justify-center">
         <CloudUploadIcon />
       </div>
     </div>
 
-    <div className="tiptap-image-upload-content">
-      <span className="tiptap-image-upload-text">
+    <div className="flex flex-col gap-1 items-center justify-center select-none mt-2">
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
         <em>Click to upload</em> or drag and drop
       </span>
-      <span className="tiptap-image-upload-subtext">
+      <span className="text-xs font-semibold text-gray-400 dark:text-gray-500">
         Maximum {limit} file{limit === 1 ? "" : "s"}, {maxSize / 1024 / 1024}MB
         each.
       </span>
@@ -503,7 +430,7 @@ export const ImageUploadNode: React.FC<NodeViewProps> = (props) => {
 
   return (
     <NodeViewWrapper
-      className="tiptap-image-upload"
+      className="my-8"
       tabIndex={0}
       onClick={handleClick}
     >
@@ -514,13 +441,13 @@ export const ImageUploadNode: React.FC<NodeViewProps> = (props) => {
       )}
 
       {hasFiles && (
-        <div className="tiptap-image-upload-previews">
+        <div className="flex flex-col gap-3">
           {fileItems.length > 1 && (
-            <div className="tiptap-image-upload-header">
-              <span>Uploading {fileItems.length} files</span>
+            <div className="flex items-center justify-between py-2 border-b border-gray-300 dark:border-gray-700 mb-2">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Uploading {fileItems.length} files</span>
               <Button
                 type="button"
-                data-style="ghost"
+                variant="ghost"
                 onClick={(e) => {
                   e.stopPropagation()
                   clearAllFiles()

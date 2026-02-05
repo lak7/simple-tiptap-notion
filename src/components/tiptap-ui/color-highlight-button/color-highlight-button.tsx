@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useMemo } from "react"
+import { cn } from "@/lib/tiptap-utils"
 
 // --- Lib ---
 import { parseShortcutKeys } from "@/lib/tiptap-utils"
@@ -18,12 +19,10 @@ import type { ButtonProps } from "@/components/tiptap-ui-primitive/button"
 import { Button } from "@/components/tiptap-ui-primitive/button"
 import { Badge } from "@/components/tiptap-ui-primitive/badge"
 
-// --- Styles ---
-import "@/components/tiptap-ui/color-highlight-button/color-highlight-button.scss"
 
 export interface ColorHighlightButtonProps
   extends Omit<ButtonProps, "type">,
-    UseColorHighlightConfig {
+  UseColorHighlightConfig {
   /**
    * Optional text to display alongside the icon.
    */
@@ -133,7 +132,7 @@ export const ColorHighlightButton = forwardRef<
     return (
       <Button
         type="button"
-        data-style="ghost"
+        variant="ghost"
         data-active-state={isActive ? "on" : "off"}
         role="button"
         tabIndex={-1}
@@ -150,7 +149,11 @@ export const ColorHighlightButton = forwardRef<
         {children ?? (
           <>
             <span
-              className="tiptap-button-highlight"
+              className={cn(
+                "relative flex items-center justify-center w-5 h-5 -mx-0.5 rounded-xl transition-transform ease-out duration-200 bg-[var(--highlight-color)]",
+                "after:content-[''] after:absolute after:w-full after:h-full after:left-0 after:top-0 after:rounded-[inherit] after:box-border after:border after:border-[var(--highlight-color)] after:brightness-95 after:mix-blend-multiply dark:after:brightness-140 dark:after:mix-blend-lighten",
+                isActive && "after:brightness-80 dark:after:brightness-180"
+              )}
               style={
                 { "--highlight-color": highlightColor } as React.CSSProperties
               }

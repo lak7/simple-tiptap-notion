@@ -3,9 +3,7 @@ import type { Editor, NodeViewProps } from "@tiptap/react"
 import { NodeViewWrapper, NodeViewContent } from "@tiptap/react"
 import { NodeSelection } from "@tiptap/pm/state"
 
-import { isValidPosition } from "@/lib/tiptap-utils"
-
-import "./image-node-view.scss"
+import { isValidPosition, cn } from "@/lib/tiptap-utils"
 
 export interface ResizeParams {
   handleUsed: "left" | "right"
@@ -29,10 +27,11 @@ export interface ResizableImageProps
   onUpdateAttributes?: (attrs: Record<string, any>) => void
   getPos: () => number | undefined
   nodeSize?: number
+  selected?: boolean
 }
 
 export function ImageNodeView(props: NodeViewProps) {
-  const { editor, node, updateAttributes, getPos } = props
+  const { editor, node, updateAttributes, getPos, selected } = props
   const hasContent = node.content.size > 0
 
   return (
@@ -48,6 +47,7 @@ export function ImageNodeView(props: NodeViewProps) {
       onImageResize={(width) => updateAttributes({ width })}
       onUpdateAttributes={updateAttributes}
       getPos={getPos}
+      selected={selected}
     />
   )
 }
@@ -66,6 +66,7 @@ export const ResizableImage: React.FC<ResizableImageProps> = ({
   onImageResize,
   onUpdateAttributes,
   getPos,
+  selected = false,
 }) => {
   const [resizeParams, setResizeParams] = useState<ResizeParams | undefined>()
   const [width, setWidth] = useState<number | undefined>(initialWidth)
@@ -156,9 +157,9 @@ export const ResizableImage: React.FC<ResizableImageProps> = ({
       const target =
         "touches" in event
           ? document.elementFromPoint(
-              event.changedTouches[0]?.clientX ?? 0,
-              event.changedTouches[0]?.clientY ?? 0
-            )
+            event.changedTouches[0]?.clientX ?? 0,
+            event.changedTouches[0]?.clientY ?? 0
+          )
           : event.target
 
       const isInsideWrapper =
@@ -283,19 +284,28 @@ export const ResizableImage: React.FC<ResizableImageProps> = ({
       onTouchStart={wrapperTouchStartHandler}
       data-align={align}
       data-width={width}
-      className="tiptap-image"
+      className={cn(
+        "flex w-full my-6 select-none",
+        /** Alignment */
+        align === "left" && "justify-start",
+        align === "center" && "justify-center",
+        align === "right" && "justify-end"
+      )}
     >
       <div
         ref={wrapperRef}
-        className="tiptap-image-container"
+        className={cn(
+          "flex flex-col select-none relative transition-[outline,width] duration-100 ease-in-out",
+          selected && "outline-2 outline-blue-500 rounded-sm"
+        )}
         style={{ width: width ? `${width}px` : "fit-content" }}
       >
-        <div className="tiptap-image-content">
+        <div className="flex items-center relative max-w-full">
           <img
             ref={imageRef}
             src={src}
             alt={alt}
-            className="tiptap-image-img"
+            className="w-full rounded-md object-cover"
             contentEditable={false}
             draggable={false}
             onClick={handleImageClick}
@@ -306,13 +316,13 @@ export const ResizableImage: React.FC<ResizableImageProps> = ({
             <>
               <div
                 ref={leftResizeHandleRef}
-                className="tiptap-image-handle tiptap-image-handle-left"
+                className="absolute top-1/2 w-1.5 h-12 bg-blue-500 rounded-full cursor-col-resize -translate-y-1/2 z-10 transition-colors left-1 border border-white shadow-sm"
                 onMouseDown={leftResizeHandleMouseDownHandler}
                 onTouchStart={leftResizeHandleTouchStartHandler}
               />
               <div
                 ref={rightResizeHandleRef}
-                className="tiptap-image-handle tiptap-image-handle-right"
+                className="absolute top-1/2 w-1.5 h-12 bg-blue-500 rounded-full cursor-col-resize -translate-y-1/2 z-10 transition-colors right-1 border border-white shadow-sm"
                 onMouseDown={rightResizeHandleMouseDownHandler}
                 onTouchStart={rightResizeHandleTouchStartHandler}
               />

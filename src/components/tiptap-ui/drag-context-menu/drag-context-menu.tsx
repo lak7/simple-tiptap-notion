@@ -71,7 +71,7 @@ import type {
 import { GripVerticalIcon } from "@/components/tiptap-icons/grip-vertical-icon"
 import { ChevronRightIcon } from "@/components/tiptap-icons/chevron-right-icon"
 import { Repeat2Icon } from "@/components/tiptap-icons/repeat-2-icon"
-import "./drag-context-menu.scss"
+
 
 const useNodeTransformActions = () => {
   const text = useText()
@@ -402,6 +402,7 @@ export const DragContextMenu: React.FC<DragContextMenuProps> = ({
       }
     >
       <DragHandle
+        className="drag-handle transition-none [.drag-handle_&]:before:content-[''] [.drag-handle_&]:before:absolute [.drag-handle_&]:before:left-full [.drag-handle_&]:before:top-0 [.drag-handle_&]:before:w-[var(--drag-handle-main-axis-offset,16px)] [.drag-handle_&]:before:h-full [.drag-handle_&]:before:pointer-events-auto"
         editor={editor}
         onNodeChange={handleNodeChange}
         computePositionConfig={dynamicPositions}
@@ -434,7 +435,7 @@ export const DragContextMenu: React.FC<DragContextMenuProps> = ({
               <MenuButton
                 render={
                   <Button
-                    data-style="ghost"
+                    variant="ghost"
                     tabIndex={-1}
                     tooltip={
                       <>
@@ -451,7 +452,7 @@ export const DragContextMenu: React.FC<DragContextMenuProps> = ({
                       selectNodeAndHideFloating(editor, nodePos)
                     }
                   >
-                    <GripVerticalIcon className="tiptap-button-icon" />
+                    <GripVerticalIcon className="h-4 w-4" />
                   </Button>
                 }
               />
@@ -464,7 +465,7 @@ export const DragContextMenu: React.FC<DragContextMenuProps> = ({
               portal
             >
               <Combobox style={SR_ONLY} />
-              <ComboboxList style={{ minWidth: "15rem" }}>
+              <ComboboxList className="min-w-[15rem]">
                 <MenuGroup>
                   <MenuGroupLabel>{nodeName}</MenuGroupLabel>
                   <ColorMenu />

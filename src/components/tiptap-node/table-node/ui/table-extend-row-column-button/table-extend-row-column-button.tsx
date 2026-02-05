@@ -26,7 +26,6 @@ import { PlusSmallIcon } from "@/components/tiptap-icons/plus-small-icon"
 
 // --- Internal ---
 import { useTableExtendRowColumnButtonsPositioning } from "@/components/tiptap-node/table-node/ui/table-extend-row-column-button/use-table-extend-row-column"
-import "./table-extend-row-column-button.scss"
 
 interface TableExtendRowColumnButtonProps {
   editor?: Editor | null
@@ -49,151 +48,153 @@ export const TableExtendRowColumnButton: React.FC<
   orientation,
   children,
 }) => {
-  const { editor } = useTiptapEditor(providedEditor)
-  const state = useTableHandleState({ editor })
-  const isRowOrientation = orientation === "row"
+    const { editor } = useTiptapEditor(providedEditor)
+    const state = useTableHandleState({ editor })
+    const isRowOrientation = orientation === "row"
 
-  const movedRef = useRef(false)
-  const [dragState, setDragState] = useState<{
-    startPos: number
-    originalHeight: number
-    originalWidth: number
-  } | null>(null)
+    const movedRef = useRef(false)
+    const [dragState, setDragState] = useState<{
+      startPos: number
+      originalHeight: number
+      originalWidth: number
+    } | null>(null)
 
-  const startDrag = useCallback(
-    (ev: React.MouseEvent) => {
-      if (!state) return
+    const startDrag = useCallback(
+      (ev: React.MouseEvent) => {
+        if (!state) return
 
-      const dims = TableMap.get(state.block)
-      movedRef.current = false
+        const dims = TableMap.get(state.block)
+        movedRef.current = false
 
-      setDragState({
-        startPos: isRowOrientation ? ev.clientY : ev.clientX,
-        originalHeight: dims.height,
-        originalWidth: dims.width,
+        setDragState({
+          startPos: isRowOrientation ? ev.clientY : ev.clientX,
+          originalHeight: dims.height,
+          originalWidth: dims.width,
+        })
+
+        onMouseDown()
+        ev.preventDefault()
+      },
+      [state, isRowOrientation, onMouseDown]
+    )
+
+    const handleClick = useCallback(() => {
+      if (movedRef.current || !editor || !state) return
+
+      runPreservingCursor(editor, () => {
+        selectLastCell(editor, state.block, state.blockPos, orientation)
+
+        if (isRowOrientation) {
+          editor.commands.addRowAfter()
+        } else {
+          editor.commands.addColumnAfter()
+        }
       })
+    }, [editor, isRowOrientation, orientation, state])
 
-      onMouseDown()
-      ev.preventDefault()
-    },
-    [state, isRowOrientation, onMouseDown]
-  )
+    useEffect(() => {
+      if (!dragState || !editor || !state) return
 
-  const handleClick = useCallback(() => {
-    if (movedRef.current || !editor || !state) return
+      const handleMove = (ev: MouseEvent) => {
+        movedRef.current = true
 
-    runPreservingCursor(editor, () => {
-      selectLastCell(editor, state.block, state.blockPos, orientation)
+        const currentPos = isRowOrientation ? ev.clientY : ev.clientX
+        const diff = currentPos - dragState.startPos
+        const cellSize = isRowOrientation ? EMPTY_CELL_HEIGHT : EMPTY_CELL_WIDTH
 
-      if (isRowOrientation) {
-        editor.commands.addRowAfter()
-      } else {
-        editor.commands.addColumnAfter()
-      }
-    })
-  }, [editor, isRowOrientation, orientation, state])
+        const currentDims = TableMap.get(state.block)
+        const currentCount = isRowOrientation
+          ? currentDims.height
+          : currentDims.width
+        const originalCount = isRowOrientation
+          ? dragState.originalHeight
+          : dragState.originalWidth
 
-  useEffect(() => {
-    if (!dragState || !editor || !state) return
+        const newCount = Math.max(
+          1,
+          originalCount + marginRound(diff / cellSize, 0.3)
+        )
+        const delta = newCount - currentCount
 
-    const handleMove = (ev: MouseEvent) => {
-      movedRef.current = true
+        if (delta === 0) return
 
-      const currentPos = isRowOrientation ? ev.clientY : ev.clientX
-      const diff = currentPos - dragState.startPos
-      const cellSize = isRowOrientation ? EMPTY_CELL_HEIGHT : EMPTY_CELL_WIDTH
+        // Add rows/columns
+        if (delta > 0) {
+          runPreservingCursor(editor, () => {
+            selectLastCell(editor, state.block, state.blockPos, orientation)
 
-      const currentDims = TableMap.get(state.block)
-      const currentCount = isRowOrientation
-        ? currentDims.height
-        : currentDims.width
-      const originalCount = isRowOrientation
-        ? dragState.originalHeight
-        : dragState.originalWidth
-
-      const newCount = Math.max(
-        1,
-        originalCount + marginRound(diff / cellSize, 0.3)
-      )
-      const delta = newCount - currentCount
-
-      if (delta === 0) return
-
-      // Add rows/columns
-      if (delta > 0) {
-        runPreservingCursor(editor, () => {
-          selectLastCell(editor, state.block, state.blockPos, orientation)
-
-          for (let i = 0; i < delta; i++) {
-            if (isRowOrientation) {
-              editor.commands.addRowAfter()
-            } else {
-              editor.commands.addColumnAfter()
+            for (let i = 0; i < delta; i++) {
+              if (isRowOrientation) {
+                editor.commands.addRowAfter()
+              } else {
+                editor.commands.addColumnAfter()
+              }
             }
-          }
-        })
-      }
-      // Remove rows/columns - but only if they're empty
-      else {
-        runPreservingCursor(editor, () => {
-          const absDelta = Math.abs(delta)
+          })
+        }
+        // Remove rows/columns - but only if they're empty
+        else {
+          runPreservingCursor(editor, () => {
+            const absDelta = Math.abs(delta)
 
-          const emptyCount = isRowOrientation
-            ? countEmptyRowsFromEnd(editor, state.blockPos)
-            : countEmptyColumnsFromEnd(editor, state.blockPos)
+            const emptyCount = isRowOrientation
+              ? countEmptyRowsFromEnd(editor, state.blockPos)
+              : countEmptyColumnsFromEnd(editor, state.blockPos)
 
-          // Only remove up to the number of empty cells, and keep at least 1
-          const safeToRemove = Math.min(absDelta, emptyCount, currentCount - 1)
+            // Only remove up to the number of empty cells, and keep at least 1
+            const safeToRemove = Math.min(absDelta, emptyCount, currentCount - 1)
 
-          selectLastCell(editor, state.block, state.blockPos, orientation)
+            selectLastCell(editor, state.block, state.blockPos, orientation)
 
-          for (let i = 0; i < safeToRemove; i++) {
-            if (isRowOrientation) {
-              editor.commands.deleteRow()
-            } else {
-              editor.commands.deleteColumn()
+            for (let i = 0; i < safeToRemove; i++) {
+              if (isRowOrientation) {
+                editor.commands.deleteRow()
+              } else {
+                editor.commands.deleteColumn()
+              }
             }
-          }
-        })
+          })
+        }
       }
-    }
 
-    const handleUp = () => {
-      setDragState(null)
-      onMouseUp()
-    }
-
-    window.addEventListener("mousemove", handleMove)
-    window.addEventListener("mouseup", handleUp)
-
-    return () => {
-      window.removeEventListener("mousemove", handleMove)
-      window.removeEventListener("mouseup", handleUp)
-    }
-  }, [dragState, editor, isRowOrientation, orientation, onMouseUp, state])
-
-  if (!editor?.isEditable) return null
-
-  return (
-    <button
-      className={cn(
-        "tiptap-table-extend-row-column-button",
-        isRowOrientation
-          ? "tiptap-table-row-end-add-remove"
-          : "tiptap-table-column-end-add-remove",
-        dragState && "editing"
-      )}
-      onClick={handleClick}
-      onMouseDown={startDrag}
-      type="button"
-      aria-label={
-        isRowOrientation ? "Add or remove rows" : "Add or remove columns"
+      const handleUp = () => {
+        setDragState(null)
+        onMouseUp()
       }
-    >
-      {children ?? <PlusSmallIcon className="tiptap-button-icon" />}
-    </button>
-  )
-}
+
+      window.addEventListener("mousemove", handleMove)
+      window.addEventListener("mouseup", handleUp)
+
+      return () => {
+        window.removeEventListener("mousemove", handleMove)
+        window.removeEventListener("mouseup", handleUp)
+      }
+    }, [dragState, editor, isRowOrientation, orientation, onMouseUp, state])
+
+    if (!editor?.isEditable) return null
+
+    return (
+      <button
+        className={cn(
+          "flex items-center justify-center border-none bg-gray-100 dark:bg-gray-800 rounded-lg",
+          // Row orientation specific
+          isRowOrientation && "w-full h-3 cursor-row-resize",
+          // Column orientation specific
+          !isRowOrientation && "w-3 h-full cursor-col-resize",
+          // Editing/Dragging state? (Not sure if 'editing' class was used in SCSS, but it was in the JS)
+          dragState && "bg-blue-100 dark:bg-blue-900"
+        )}
+        onClick={handleClick}
+        onMouseDown={startDrag}
+        type="button"
+        aria-label={
+          isRowOrientation ? "Add or remove rows" : "Add or remove columns"
+        }
+      >
+        {children ?? <PlusSmallIcon className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" />}
+      </button>
+    )
+  }
 
 export interface TableExtendRowColumnButtonsProps {
   editor?: Editor | null

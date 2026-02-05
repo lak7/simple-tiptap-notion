@@ -12,8 +12,6 @@ import { cn } from "@/lib/tiptap-utils"
 import { TableColumnIcon } from "@/components/tiptap-icons/table-column-icon"
 import { TableRowIcon } from "@/components/tiptap-icons/table-row-icon"
 
-import "./table-grid-selector.scss"
-
 // --- Types ---
 export interface CellCoordinates {
   row: number
@@ -97,9 +95,14 @@ const GridCell = ({
   onClick,
 }: GridCellProps) => (
   <Button
-    data-size="small"
+    size="small"
+    variant="ghost"
     type="button"
-    className={cn("tiptap-table-grid-cell", isSelected && "selected")}
+    className={cn(
+      "w-4 h-4 min-w-[1rem] p-0 border border-gray-200 dark:border-gray-800 rounded bg-gray-50 dark:bg-gray-900 cursor-pointer transition-all duration-150 ease-out hover:bg-none hover:border-gray-200",
+      isSelected && "bg-blue-50 dark:bg-blue-900 border-blue-400 dark:border-blue-500",
+      disabled && "opacity-50 cursor-not-allowed"
+    )}
     disabled={disabled}
     onMouseEnter={onMouseEnter}
     onClick={onClick}
@@ -116,15 +119,15 @@ const SizeIndicator = ({
   const rows = hoveredCell ? hoveredCell.row + 1 : 1
 
   return (
-    <div className="tiptap-table-size-indicator">
-      <div className="tiptap-table-size-indicator-item">
-        <TableColumnIcon className="tiptap-table-column-icon" />
-        <span className="tiptap-table-size-indicator-text">{columns}</span>
+    <div className="flex items-center justify-center gap-1 w-full mt-1">
+      <div className="flex flex-1 items-center justify-center gap-3 min-h-[2rem] p-2 border border-gray-200 dark:border-gray-800 rounded-lg bg-white dark:bg-black">
+        <TableColumnIcon className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+        <span className="w-[1.781rem] text-sm font-normal text-center">{columns}</span>
       </div>
-      <span className="tiptap-table-size-indicator-delimiter">x</span>
-      <div className="tiptap-table-size-indicator-item">
-        <TableRowIcon className="tiptap-table-row-icon" />
-        <span className="tiptap-table-size-indicator-text">{rows}</span>
+      <span className="shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400">x</span>
+      <div className="flex flex-1 items-center justify-center gap-3 min-h-[2rem] p-2 border border-gray-200 dark:border-gray-800 rounded-lg bg-white dark:bg-black">
+        <TableRowIcon className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+        <span className="w-[1.781rem] text-sm font-normal text-center">{rows}</span>
       </div>
     </div>
   )
@@ -173,10 +176,9 @@ export const TableGridSelector = forwardRef<
     const gridStyle = useMemo(
       () =>
         ({
-          "--tt-table-columns": maxCols,
-          "--tt-table-rows": maxRows,
+          gridTemplateColumns: `repeat(${maxCols}, 1rem)`,
         }) as React.CSSProperties,
-      [maxCols, maxRows]
+      [maxCols]
     )
 
     const handleCellHover = useCallback(
@@ -193,7 +195,7 @@ export const TableGridSelector = forwardRef<
       <>
         <div
           ref={ref}
-          className={cn("tiptap-table-grid", className)}
+          className={cn("grid gap-1 p-1", className)}
           onMouseLeave={onMouseLeave}
           style={gridStyle}
         >
