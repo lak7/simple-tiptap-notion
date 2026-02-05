@@ -44,7 +44,7 @@ import { DuplicateButton } from "@/components/tiptap-ui/duplicate-button"
 import { CopyToClipboardButton } from "@/components/tiptap-ui/copy-to-clipboard-button"
 
 // --- Utils ---
-import { getNodeDisplayName } from "@/lib/tiptap-collab-utils"
+import { getNodeDisplayName } from "@/lib/tiptap-utils"
 
 // --- Icons ---
 import { PaintBucketIcon } from "@/components/tiptap-icons/paint-bucket-icon"
@@ -377,6 +377,7 @@ interface DropdownMenuActionsProps {
 
 function DropdownMenuActions({ editor }: DropdownMenuActionsProps) {
   const isMobile = useIsBreakpoint()
+  if (!editor) return
 
   return (
     <Card>

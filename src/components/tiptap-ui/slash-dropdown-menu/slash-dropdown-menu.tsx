@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { cn } from "@/lib/tiptap-utils"
 
 // --- Lib ---
-import { getElementOverflowPosition } from "@/lib/tiptap-collab-utils"
+import { getElementOverflowPosition } from "@/lib/tiptap-utils"
 
 // --- Tiptap UI ---
 import type {

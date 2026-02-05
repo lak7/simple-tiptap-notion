@@ -58,7 +58,7 @@ import { useTableClearRowColumnContent } from "@/components/tiptap-node/table-no
 import {
   getNodeDisplayName,
   isTextSelectionValid,
-} from "@/lib/tiptap-collab-utils"
+} from "@/lib/tiptap-utils"
 import { SR_ONLY } from "@/lib/tiptap-utils"
 
 import type {

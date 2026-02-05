@@ -25,10 +25,10 @@ import { useFloatingElement } from "@/hooks/use-floating-element"
 import {
   getSelectionBoundingRect,
   isSelectionValid,
-} from "@/lib/tiptap-collab-utils"
+  isValidPosition,
+} from "@/lib/tiptap-utils"
 
 import { isElementWithinEditor } from "@/components/tiptap-ui-utils/floating-element"
-import { isValidPosition } from "@/lib/tiptap-utils"
 
 export interface FloatingElementProps extends HTMLAttributes<HTMLDivElement> {
   /**

@@ -610,3 +610,107 @@ export function getSelectedNodesOfType(
 
   return results
 }
+
+export type OverflowPosition = "none" | "top" | "bottom" | "both"
+
+/**
+ * Determines how a target element overflows relative to a container element
+ */
+export function getElementOverflowPosition(
+  targetElement: Element,
+  containerElement: HTMLElement
+): OverflowPosition {
+  const targetBounds = targetElement.getBoundingClientRect()
+  const containerBounds = containerElement.getBoundingClientRect()
+
+  const isOverflowingTop = targetBounds.top < containerBounds.top
+  const isOverflowingBottom = targetBounds.bottom > containerBounds.bottom
+
+  if (isOverflowingTop && isOverflowingBottom) return "both"
+  if (isOverflowingTop) return "top"
+  if (isOverflowingBottom) return "bottom"
+  return "none"
+}
+
+/**
+ * Generates a deterministic avatar URL from a user name
+ */
+export const getAvatar = (name: string) => {
+  if (!name) {
+    return "/avatars/memoji_01.png"
+  }
+
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+    hash = hash & hash
+  }
+
+  const randomFraction = (Math.abs(hash) % 1000000) / 1000000
+  const id = 1 + Math.floor(randomFraction * 20)
+  const idString = id.toString().padStart(2, "0")
+  return `/avatars/memoji_${idString}.png`
+}
+
+/**
+ * Checks if the current selection is a valid text selection (non-empty)
+ */
+export const isTextSelectionValid = (editor: Editor | null): boolean => {
+  if (!editor) return false
+  const { selection } = editor.state
+  return selection instanceof TextSelection && !selection.empty
+}
+
+/**
+ * Gets a display name for the currently selected node
+ */
+export const getNodeDisplayName = (editor: Editor): string => {
+  const { selection } = editor.state
+
+  if (selection instanceof NodeSelection) {
+    const node = selection.node
+    const name = node.type.name
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  }
+
+  return "Selection"
+}
+
+/**
+ * Checks if the selection is valid (checking for empty selection and other conditions)
+ */
+export const isSelectionValid = (editor: Editor | null): boolean => {
+  if (!editor || editor.isDestroyed || !editor.isEditable) return false
+  return !editor.state.selection.empty
+}
+
+/**
+ * Gets the bounding rectangle of the current selection
+ */
+export const getSelectionBoundingRect = (editor: Editor): DOMRect | null => {
+  const { view } = editor
+  const { selection } = editor.state
+
+  if (selection.empty) return null
+
+  // Try to use the native selection range first which is often accurate for text
+  const domSelection = window.getSelection()
+  if (domSelection && domSelection.rangeCount > 0) {
+    const range = domSelection.getRangeAt(0)
+    const rect = range.getBoundingClientRect()
+    // Ensure rect has size
+    if (rect && (rect.width > 0 || rect.height > 0)) {
+      return rect
+    }
+  }
+
+  // Fallback for NodeSelection
+  if (selection instanceof NodeSelection) {
+    const node = view.nodeDOM(selection.from) as HTMLElement
+    if (node && node.getBoundingClientRect) {
+      return node.getBoundingClientRect()
+    }
+  }
+
+  return null
+}

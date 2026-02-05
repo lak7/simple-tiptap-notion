@@ -1,6 +1,6 @@
 "use client"
 
-import { getAvatar } from "@/lib/tiptap-collab-utils"
+import { getAvatar } from "@/lib/tiptap-utils"
 import { createContext, useContext, useEffect, useState } from "react"
 
 export type User = {

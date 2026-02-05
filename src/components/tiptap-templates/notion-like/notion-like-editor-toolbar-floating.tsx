@@ -27,7 +27,7 @@ import {
 import { TurnIntoDropdown } from "@/components/tiptap-ui/turn-into-dropdown"
 
 // --- Utils ---
-import { isSelectionValid } from "@/lib/tiptap-collab-utils"
+import { isSelectionValid } from "@/lib/tiptap-utils"
 
 // --- Primitive UI Components ---
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button"
