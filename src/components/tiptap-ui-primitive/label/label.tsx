@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/tiptap-utils"
 import { createElement, forwardRef } from "react"
-import "@/components/tiptap-ui-primitive/label/label.scss"
+
 
 export interface BaseProps extends React.HTMLAttributes<HTMLElement> {
   as?: "label" | "div"
@@ -33,7 +33,10 @@ export const Label = forwardRef<
   return createElement(as, {
     ...renderProps,
     ref,
-    className: cn("tiptap-label", props.className),
+    className: cn(
+      "mt-3 ml-2 mr-2 mb-1 text-xs font-semibold capitalize leading-normal text-gray-800 dark:text-gray-200",
+      props.className
+    ),
   })
 })
 

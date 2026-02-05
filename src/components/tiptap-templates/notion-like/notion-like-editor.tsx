@@ -63,7 +63,7 @@ import { UserProvider } from "@/contexts/user-context"
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils"
 
 // --- Styles ---
-import "@/components/tiptap-templates/notion-like/notion-like-editor.scss"
+
 
 // --- Content ---
 import { NotionEditorHeader } from "@/components/tiptap-templates/notion-like/notion-like-editor-header"
@@ -83,13 +83,18 @@ export interface EditorProviderProps {
  */
 export function LoadingSpinner({ text = "Connecting..." }: { text?: string }) {
   return (
-    <div className="spinner-container">
-      <div className="spinner-content">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    <div className="flex min-h-screen w-full flex-grow flex-col items-center justify-center">
+      <div className="flex flex-col items-center justify-center gap-2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          className="h-5 w-5 animate-spin text-gray-900/25 dark:text-gray-100/25"
+        >
+          <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        <div className="spinner-loading-text">{text}</div>
+        <div className="text-center text-sm text-gray-500 dark:text-gray-400">{text}</div>
       </div>
     </div>
   )
@@ -114,7 +119,7 @@ export function EditorContentArea() {
     <EditorContent
       editor={editor}
       role="presentation"
-      className="notion-like-editor-content"
+      className="notion-like-editor-content flex w-full max-w-3xl flex-1 flex-col mx-auto h-full"
       style={{
         cursor: isDragging ? "grabbing" : "auto",
       }}
@@ -140,12 +145,12 @@ export function EditorProvider(props: EditorProviderProps) {
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "notion-like-editor",
+        class: "prose prose-stone dark:prose-invert max-w-none focus:outline-none px-12 py-12 pb-[30vh] md:px-6 w-full flex-1",
       },
     },
     extensions: [
       StarterKit.configure({
-        undoRedo: true,
+
         horizontalRule: false,
         dropcursor: {
           width: 2,
@@ -213,7 +218,7 @@ export function EditorProvider(props: EditorProviderProps) {
   }
 
   return (
-    <div className="notion-like-editor-wrapper">
+    <div className="notion-like-editor-wrapper h-screen w-full overflow-auto md:w-auto md:h-auto md:overflow-visible">
       <EditorContext.Provider value={{ editor }}>
         <NotionEditorHeader />
         <EditorContentArea />

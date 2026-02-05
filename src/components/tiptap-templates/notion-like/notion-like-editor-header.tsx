@@ -9,15 +9,13 @@ import { Separator } from "@/components/tiptap-ui-primitive/separator"
 import { ButtonGroup } from "@/components/tiptap-ui-primitive/button"
 
 // --- Styles ---
-import "@/components/tiptap-templates/notion-like/notion-like-editor-header.scss"
 
-import { CollaborationUsers } from "@/components/tiptap-templates/notion-like/notion-like-editor-collaboration-users"
 
 export function NotionEditorHeader() {
   return (
-    <header className="notion-like-editor-header">
+    <header className="sticky top-0 z-50 flex h-12 w-full items-center justify-between border-b border-gray-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-black">
       <Spacer />
-      <div className="notion-like-editor-header-actions">
+      <div className="flex flex-row items-center gap-2">
         <ButtonGroup orientation="horizontal">
           <UndoRedoButton action="undo" />
           <UndoRedoButton action="redo" />
@@ -26,10 +24,6 @@ export function NotionEditorHeader() {
         <Separator />
 
         <ThemeToggle />
-
-        <Separator />
-
-        <CollaborationUsers />
       </div>
     </header>
   )

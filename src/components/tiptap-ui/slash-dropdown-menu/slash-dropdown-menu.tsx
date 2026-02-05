@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react"
+import { cn } from "@/lib/tiptap-utils"
 
 // --- Lib ---
 import { getElementOverflowPosition } from "@/lib/tiptap-collab-utils"
@@ -26,7 +27,6 @@ import {
   CardItemGroup,
 } from "@/components/tiptap-ui-primitive/card"
 
-import "@/components/tiptap-ui/slash-dropdown-menu/slash-dropdown-menu.scss"
 
 type SlashDropdownMenuProps = Omit<
   SuggestionMenuProps,
@@ -43,7 +43,7 @@ export const SlashDropdownMenu = (props: SlashDropdownMenuProps) => {
     <SuggestionMenu
       char="/"
       pluginKey="slashDropdownMenu"
-      decorationClass="tiptap-slash-decoration"
+      decorationClass="inline-block bg-gray-100 dark:bg-gray-800 rounded-sm outline-[5.5px] outline-gray-100 dark:outline-gray-800 [&.is-empty]:after:content-[attr(data-decoration-content)] [&.is-empty]:after:text-gray-400 dark:[&.is-empty]:after:text-gray-500"
       decorationContent="Filter..."
       selector="tiptap-slash-dropdown-menu"
       items={({ query, editor }) =>
@@ -84,12 +84,15 @@ const Item = (props: {
   return (
     <Button
       ref={itemRef}
-      data-style="ghost"
-      data-active-state={isSelected ? "on" : "off"}
+      variant="ghost"
+      className={cn(
+        "w-full justify-start text-left",
+        isSelected && "bg-gray-100 dark:bg-gray-800"
+      )}
       onClick={onSelect}
     >
-      {BadgeIcon && <BadgeIcon className="tiptap-button-icon" />}
-      <div className="tiptap-button-text">{item.title}</div>
+      {BadgeIcon && <BadgeIcon className="h-4 w-4 mr-2" />}
+      <div className="flex-1 truncate">{item.title}</div>
     </Button>
   )
 }
@@ -134,7 +137,7 @@ const List = ({
     Object.entries(groups).forEach(([groupLabel, groupData], groupIndex) => {
       if (groupIndex > 0) {
         rendered.push(
-          <Separator key={`separator-${groupIndex}`} orientation="horizontal" />
+          <Separator key={`separator-${groupIndex}`} orientation="horizontal" className="my-1" />
         )
       }
 
@@ -152,9 +155,9 @@ const List = ({
 
       if (groupLabel) {
         rendered.push(
-          <CardItemGroup key={`group-${groupIndex}-${groupLabel}`}>
+          <CardItemGroup key={`group-${groupIndex}-${groupLabel}`} className="w-full">
             <CardGroupLabel>{groupLabel}</CardGroupLabel>
-            <ButtonGroup>{groupItems}</ButtonGroup>
+            <ButtonGroup className="flex flex-col gap-0.5 w-full">{groupItems}</ButtonGroup>
           </CardItemGroup>
         )
       } else {
@@ -171,12 +174,12 @@ const List = ({
 
   return (
     <Card
-      className="tiptap-slash-card"
+      className="min-w-[15rem] overflow-hidden"
       style={{
         maxHeight: "var(--suggestion-menu-max-height)",
       }}
     >
-      <CardBody className="tiptap-slash-card-body">{renderedItems}</CardBody>
+      <CardBody className="w-full p-2">{renderedItems}</CardBody>
     </Card>
   )
 }

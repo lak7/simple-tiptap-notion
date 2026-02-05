@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react"
 import { Separator } from "@/components/tiptap-ui-primitive/separator"
-import "@/components/tiptap-ui-primitive/toolbar/toolbar.scss"
+
 import { cn } from "@/lib/tiptap-utils"
 import { useMenuNavigation } from "@/hooks/use-menu-navigation"
 import { useComposedRef } from "@/hooks/use-composed-ref"
@@ -83,13 +83,21 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
     const composedRef = useComposedRef(toolbarRef, ref)
     useToolbarNavigation(toolbarRef)
 
+    const isFixed = variant === "fixed"
+    const isFloating = variant === "floating"
+
     return (
       <div
         ref={composedRef}
         role="toolbar"
         aria-label="toolbar"
         data-variant={variant}
-        className={cn("tiptap-toolbar", className)}
+        className={cn(
+          "flex items-center gap-1",
+          isFixed && "sticky top-0 z-10 w-full min-h-[2.75rem] bg-white dark:bg-black border-b border-gray-100 dark:border-gray-900 px-2 overflow-x-auto scrollbar-hide max-sm:fixed max-sm:top-auto max-sm:bottom-0 max-sm:border-t max-sm:border-b-0 max-sm:pb-safe",
+          isFloating && "p-1 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-black shadow-lg overflow-hidden max-sm:w-full max-sm:rounded-none max-sm:border-none max-sm:shadow-none",
+          className
+        )}
         {...props}
       >
         {children}
@@ -104,7 +112,7 @@ export const ToolbarGroup = forwardRef<HTMLDivElement, BaseProps>(
     <div
       ref={ref}
       role="group"
-      className={cn("tiptap-toolbar-group", className)}
+      className={cn("flex items-center gap-0.5 empty:hidden", className)}
       {...props}
     >
       {children}

@@ -1,27 +1,33 @@
 "use client"
 
 import { forwardRef, Fragment, useMemo } from "react"
-
-// --- Tiptap UI Primitive ---
+import { cn, parseShortcutKeys } from "@/lib/tiptap-utils"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/tiptap-ui-primitive/tooltip"
 
-// --- Lib ---
-import { cn, parseShortcutKeys } from "@/lib/tiptap-utils"
-
-import "@/components/tiptap-ui-primitive/button/button-colors.scss"
-import "@/components/tiptap-ui-primitive/button/button-group.scss"
-import "@/components/tiptap-ui-primitive/button/button.scss"
-
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string
+  variant?: "primary" | "ghost" | "secondary"
+  size?: "small" | "medium" | "large"
   showTooltip?: boolean
   tooltip?: React.ReactNode
   shortcutKeys?: string
+}
+
+const buttonVariants = {
+  primary: "bg-brand-500 text-white hover:bg-brand-600 dark:bg-brand-500 dark:hover:bg-brand-600",
+  ghost: "bg-transparent hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white",
+  secondary: "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700",
+}
+
+const buttonSizes = {
+  small: "h-6 px-1 text-xs rounded-md [&_svg]:h-3.5 [&_svg]:w-3.5",
+  medium: "h-8 px-2 text-sm rounded-lg [&_svg]:h-4 [&_svg]:w-4",
+  large: "h-10 px-2.5 text-base rounded-lg [&_svg]:h-5 [&_svg]:w-5",
 }
 
 export const ShortcutDisplay: React.FC<{ shortcuts: string[] }> = ({
@@ -30,11 +36,13 @@ export const ShortcutDisplay: React.FC<{ shortcuts: string[] }> = ({
   if (shortcuts.length === 0) return null
 
   return (
-    <div>
+    <div className="flex gap-1 items-center">
       {shortcuts.map((key, index) => (
         <Fragment key={index}>
-          {index > 0 && <kbd>+</kbd>}
-          <kbd>{key}</kbd>
+          {index > 0 && <span className="text-gray-400">+</span>}
+          <kbd className="min-w-[1.5em] px-1 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs text-center">
+            {key}
+          </kbd>
         </Fragment>
       ))}
     </div>
@@ -49,6 +57,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       tooltip,
       showTooltip = true,
       shortcutKeys,
+      variant = "secondary", // Default to secondary based on scss
+      size = "medium",
       "aria-label": ariaLabel,
       ...props
     },
@@ -59,10 +69,27 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       [shortcutKeys]
     )
 
+    // Handle data-style and data-size props from legacy code if passed
+    const finalVariant = (props as any)["data-style"] || variant
+    const finalSize = (props as any)["data-size"] || size
+
+    // Map legacy 'subdued' appearance or ghost style to ghost variant
+    const isGhost = finalVariant === 'ghost' || (props as any)["data-appearence"] === 'subdued'
+    const computedVariantClass = isGhost ? buttonVariants.ghost : (buttonVariants[finalVariant as keyof typeof buttonVariants] || buttonVariants.secondary)
+
+    const computedSizeClass = buttonSizes[finalSize as keyof typeof buttonSizes] || buttonSizes.medium
+
+    const buttonClass = cn(
+      "inline-flex items-center justify-center gap-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:pointer-events-none disabled:opacity-50",
+      computedVariantClass,
+      computedSizeClass,
+      className
+    )
+
     if (!tooltip || !showTooltip) {
       return (
         <button
-          className={cn("tiptap-button", className)}
+          className={buttonClass}
           ref={ref}
           aria-label={ariaLabel}
           {...props}
@@ -75,15 +102,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Tooltip delay={200}>
         <TooltipTrigger
-          className={cn("tiptap-button", className)}
+          className={buttonClass}
           ref={ref}
           aria-label={ariaLabel}
           {...props}
         >
           {children}
         </TooltipTrigger>
-        <TooltipContent>
-          {tooltip}
+        <TooltipContent className="flex flex-col items-center gap-1">
+          <span>{tooltip}</span>
           <ShortcutDisplay shortcuts={shortcuts} />
         </TooltipContent>
       </Tooltip>
@@ -102,7 +129,11 @@ export const ButtonGroup = forwardRef<
   return (
     <div
       ref={ref}
-      className={cn("tiptap-button-group", className)}
+      className={cn(
+        "flex",
+        orientation === "vertical" ? "flex-col items-start min-w-max [&>button]:w-full" : "flex-row items-center gap-0.5",
+        className
+      )}
       data-orientation={orientation}
       role="group"
       {...props}

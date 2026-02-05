@@ -33,7 +33,7 @@ import {
 } from "@/components/tiptap-ui-primitive/menu"
 
 // -- Styles --
-import "@/components/tiptap-ui-primitive/menu/menu.scss"
+
 
 export function Menu({
   children,
@@ -105,12 +105,15 @@ export function MenuContent({
   const { open } = useMenuContext()
   const side = useMenuPlacement()
 
-  useOnClickOutside(menuRef, onClickOutside || (() => {}))
+  useOnClickOutside(menuRef, onClickOutside || (() => { }))
 
   return (
     <Ariakit.Menu
       ref={useComposedRef(menuRef, ref)}
-      className={cn("tiptap-menu-content", className)}
+      className={cn(
+        "z-50 flex flex-col outline-none min-w-[var(--popover-anchor-width)] rounded-md border border-gray-200 bg-white p-1 text-gray-950 shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50",
+        className
+      )}
       data-side={side}
       data-state={open ? "open" : "closed"}
       gutter={4}
@@ -130,7 +133,7 @@ export const MenuButton = forwardRef<
   <Ariakit.MenuButton
     ref={ref}
     {...props}
-    className={cn("tiptap-menu-button", className)}
+    className={cn("flex items-center gap-1", className)}
   />
 ))
 
@@ -143,7 +146,7 @@ export const MenuButtonArrow = forwardRef<
   <Ariakit.MenuButtonArrow
     ref={ref}
     {...props}
-    className={cn("tiptap-menu-button-arrow", className)}
+    className={cn(className)}
   />
 ))
 
@@ -156,7 +159,7 @@ export const MenuGroup = forwardRef<
   <Ariakit.MenuGroup
     ref={ref}
     {...props}
-    className={cn("tiptap-menu-group", className)}
+    className={cn("hidden has-[[role=menuitem]]:block has-[[role=option]]:block", className)}
   />
 ))
 
@@ -176,7 +179,7 @@ export const MenuItemCheck = forwardRef<
   <Ariakit.MenuItemCheck
     ref={ref}
     {...props}
-    className={cn("tiptap-menu-item-check", className)}
+    className={cn(className)}
   />
 ))
 
@@ -189,7 +192,7 @@ export const MenuItemRadio = forwardRef<
   <Ariakit.MenuItemRadio
     ref={ref}
     {...props}
-    className={cn("tiptap-menu-item-radio", className)}
+    className={cn("relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-selected:bg-gray-100 aria-selected:text-gray-900 dark:aria-selected:bg-gray-800 dark:aria-selected:text-gray-50 focus:bg-gray-100 dark:focus:bg-gray-800 focus:text-gray-900 dark:focus:text-gray-50", className)}
   />
 ))
 
@@ -210,7 +213,7 @@ export const MenuItem = function MenuItem({
   const itemProps: MenuItemProps = {
     blurOnHoverEnd: false,
     focusOnHover: true,
-    className: cn("tiptap-menu-item", className),
+    className: cn("w-full relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-disabled:pointer-events-none aria-disabled:opacity-50 focus:bg-gray-100 dark:focus:bg-gray-800 focus:text-gray-900 dark:focus:text-gray-50", className),
     ...props,
   }
 

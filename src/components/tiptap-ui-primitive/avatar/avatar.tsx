@@ -2,6 +2,7 @@
 
 import {
   Children,
+  cloneElement,
   createContext,
   forwardRef,
   isValidElement,
@@ -12,7 +13,7 @@ import {
   useMemo,
   useState,
 } from "react"
-import "@/components/tiptap-ui-primitive/avatar/avatar.scss"
+import { cn } from "@/lib/tiptap-utils"
 
 type ImageLoadingStatus = "idle" | "loading" | "loaded" | "error"
 type Size = "default" | "sm" | "lg" | "xl"
@@ -115,19 +116,32 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
     )
 
     const style = userColor
-      ? ({ "--dynamic-user-color": userColor } as React.CSSProperties)
+      ? ({ backgroundColor: userColor } as React.CSSProperties)
       : undefined
+
+    const sizeClasses = {
+      default: "h-6 w-6 text-[0.5rem]",
+      sm: "h-5 w-5 text-[0.4375rem]",
+      lg: "h-7 w-7 text-[0.625rem]",
+      xl: "h-9 w-9 text-[0.75rem]",
+    }
 
     return (
       <AvatarContext.Provider value={contextValue}>
         <span
           {...props}
           ref={ref}
-          className={`tiptap-avatar ${className}`}
+          className={cn(
+            "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full align-middle",
+            sizeClasses[size],
+            className
+          )}
           style={style}
           data-size={size}
         >
-          <span className="tiptap-avatar-item">{children}</span>
+          <span className="flex h-full w-full items-center justify-center rounded-full bg-gray-200 dark:bg-gray-800">
+            {children}
+          </span>
         </span>
       </AvatarContext.Provider>
     )
@@ -155,7 +169,7 @@ export const AvatarImage = forwardRef<HTMLImageElement, AvatarImageProps>(
         {...props}
         ref={ref}
         src={src}
-        className={`tiptap-avatar-image ${className}`}
+        className={cn("h-full w-full rounded-full object-cover", className)}
       />
     )
   }
@@ -179,11 +193,14 @@ export const AvatarFallback = forwardRef<HTMLSpanElement, AvatarFallbackProps>(
 
     return (
       <>
-        <span className={`tiptap-avatar-bg ${className}`} />
+        <span className={cn("absolute inset-0 rounded-full", className)} style={{ backgroundColor: "inherit" }} />
         <span
           {...props}
           ref={ref}
-          className={`tiptap-avatar-fallback ${className}`}
+          className={cn(
+            "relative flex h-full w-full items-center justify-center rounded-full font-semibold text-gray-600 dark:text-gray-400",
+            className
+          )}
         >
           {children}
         </span>
@@ -220,15 +237,29 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
     }
   })
 
+  // Clone children to add margin and border classes for group
+  const groupedChildren = visibleAvatars.map((child, index) => {
+    if (isValidElement(child)) {
+      return cloneElement(child as React.ReactElement<{ className?: string }>, {
+        className: cn(
+          (child.props as { className?: string }).className,
+          index > 0 && "-ml-2",
+          "ring-2 ring-white dark:ring-gray-900"
+        )
+      })
+    }
+    return child
+  })
+
   return (
     <div
       {...props}
-      className={`tiptap-avatar-group ${className}`}
+      className={cn("inline-flex items-center", className)}
       data-max-user-visible={maxVisible}
     >
-      {visibleAvatars}
+      {groupedChildren}
       {remainingCount > 0 && (
-        <Avatar {...avatarProps}>
+        <Avatar {...avatarProps} className="ring-2 ring-white dark:ring-gray-900 -ml-2">
           <AvatarFallback>+{remainingCount}</AvatarFallback>
         </Avatar>
       )}

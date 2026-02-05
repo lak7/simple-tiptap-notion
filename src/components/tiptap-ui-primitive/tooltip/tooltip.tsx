@@ -1,5 +1,7 @@
 "use client"
 
+import { cn } from "@/lib/tiptap-utils"
+
 import {
   cloneElement,
   createContext,
@@ -28,7 +30,7 @@ import {
   type ReferenceType,
   FloatingDelayGroup,
 } from "@floating-ui/react"
-import "@/components/tiptap-ui-primitive/tooltip/tooltip.scss"
+
 
 interface TooltipProviderProps {
   children: React.ReactNode
@@ -166,9 +168,9 @@ export const TooltipTrigger = forwardRef<HTMLElement, TooltipTriggerProps>(
     const childrenRef = isValidElement(children)
       ? parseInt(version, 10) >= 19
         ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (children as { props: { ref?: React.Ref<any> } }).props.ref
+        (children as { props: { ref?: React.Ref<any> } }).props.ref
         : // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (children as any).ref
+        (children as any).ref
       : undefined
     const ref = useMergeRefs([context.refs.setReference, propRef, childrenRef])
 
@@ -202,7 +204,7 @@ export const TooltipTrigger = forwardRef<HTMLElement, TooltipTriggerProps>(
 
 export const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
   function TooltipContent(
-    { style, children, portal = true, portalProps = {}, ...props },
+    { style, children, portal = true, portalProps = {}, className, ...props },
     propRef
   ) {
     const context = useTooltipContext()
@@ -218,9 +220,14 @@ export const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
           ...style,
         }}
         {...context.getFloatingProps(props)}
-        className="tiptap-tooltip"
+        className={cn(
+          "z-50 overflow-hidden rounded-md bg-gray-900 px-3 py-1.5 text-xs text-white shadow-md animate-in fade-in-0 zoom-in-95 dark:bg-gray-100 dark:text-gray-900",
+          className
+        )}
       >
-        {children}
+        <div className="flex items-center gap-1">
+          {children}
+        </div>
       </div>
     )
 

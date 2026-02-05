@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/tiptap-ui-primitive/button"
 import { MessageSquareIcon } from "@/components/tiptap-icons/message-square-icon"
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint"
-import "@/components/tiptap-ui-primitive/sidebar/sidebar.scss"
+import { cn } from "@/lib/tiptap-utils"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -131,7 +131,10 @@ const SidebarProvider = forwardRef<
               ...style,
             } as React.CSSProperties
           }
-          className={`sidebar-wrapper${className ? ` ${className}` : ""}`}
+          className={cn(
+            "flex min-h-[100svh] w-full",
+            className
+          )}
           ref={ref}
           {...props}
         >
@@ -155,29 +158,35 @@ const Sidebar = forwardRef<
     ref
   ) => {
     const { state } = useSidebar()
+    const isCollapsed = state === "collapsed"
 
     return (
       <div
         ref={ref}
-        className="sidebar"
+        className="group hidden md:block" // sidebar container on large screens
         data-state={state}
-        data-collapsible={state === "collapsed" ? collapsible : ""}
+        data-collapsible={isCollapsed ? collapsible : ""}
         data-side={side}
       >
         {/* This is what handles the sidebar gap on desktop */}
         <div
-          className="sidebar-gap"
-          data-collapsible={state === "collapsed" ? collapsible : ""}
-          data-side={side}
+          className={cn(
+            "relative h-[100svh] w-[--sidebar-width] bg-transparent transition-[width] duration-200 ease-linear",
+            "group-data-[collapsible=offcanvas]:w-0",
+            "group-data-[side=right]:rotate-180"
+          )}
         />
         <div
-          className={`sidebar-container${className ? ` ${className}` : ""}`}
-          data-state={state}
-          data-collapsible={state === "collapsed" ? collapsible : ""}
-          data-side={side}
+          className={cn(
+            "fixed top-0 bottom-0 z-10 hidden h-[100svh] w-[--sidebar-width] transition-[left,right,width] duration-200 ease-linear md:flex",
+            side === "left"
+              ? "left-0 border-r border-gray-100 dark:border-gray-800 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
+              : "right-0 border-l border-gray-100 dark:border-gray-800 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+            className
+          )}
           {...props}
         >
-          <div data-sidebar="sidebar" className="sidebar-main">
+          <div data-sidebar="sidebar" className="flex h-full w-full flex-col bg-gray-50 dark:bg-gray-900">
             {children}
           </div>
         </div>
@@ -197,14 +206,15 @@ const SidebarTrigger = forwardRef<
     <Button
       ref={ref}
       data-sidebar="trigger"
-      data-style="ghost"
+      size="small"
+      variant="ghost"
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
       }}
       {...props}
     >
-      <MessageSquareIcon className="tiptap-button-icon" />
+      <MessageSquareIcon className="h-4 w-4" />
     </Button>
   )
 })
@@ -224,7 +234,14 @@ const SidebarRail = forwardRef<
       tabIndex={-1}
       onClick={toggleSidebar}
       title="Toggle Sidebar"
-      className={`sidebar-rail${className ? ` ${className}` : ""}`}
+      className={cn(
+        "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-gray-200 dark:hover:after:bg-gray-800 sm:flex",
+        "group-data-[side=left]:-right-4 group-data-[side=right]:left-0",
+        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full group-data-[collapsible=offcanvas]:hover:bg-gray-100 dark:group-data-[collapsible=offcanvas]:hover:bg-gray-800",
+        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+        className
+      )}
       {...props}
     />
   )
@@ -236,7 +253,7 @@ const SidebarInset = forwardRef<HTMLDivElement, React.ComponentProps<"main">>(
     return (
       <main
         ref={ref}
-        className={`sidebar-inset${className ? ` ${className}` : ""}`}
+        className={cn("relative flex min-h-[100svh] flex-1 flex-col bg-white dark:bg-black", className)}
         {...props}
       />
     )
@@ -250,7 +267,7 @@ const SidebarHeader = forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
       <div
         ref={ref}
         data-sidebar="header"
-        className={`sidebar-header${className ? ` ${className}` : ""}`}
+        className={cn("flex flex-col gap-2 p-2", className)}
         {...props}
       />
     )
@@ -264,7 +281,7 @@ const SidebarFooter = forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
       <div
         ref={ref}
         data-sidebar="footer"
-        className={`sidebar-footer${className ? ` ${className}` : ""}`}
+        className={cn("flex flex-col gap-2 p-2", className)}
         {...props}
       />
     )
@@ -278,7 +295,7 @@ const SidebarContent = forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
       <div
         ref={ref}
         data-sidebar="content"
-        className={`sidebar-content${className ? ` ${className}` : ""}`}
+        className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden", className)}
         {...props}
       />
     )
